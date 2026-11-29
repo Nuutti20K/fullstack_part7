@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Routes, Route, Link, useMatch } from 'react-router-dom'
 import { Container, AppBar, Toolbar, Button } from '@mui/material'
+import { useNotificationActions, useBlogs, useBlogActions } from "./store"
 import Blog from './components/Blog'
 import blogService from './services/blogs'
 import loginService from './services/login'
@@ -13,20 +14,19 @@ import LogoutButton from './components/LogoutButton'
 import ErrorBoundary from './components/ErrorBoundary'
 
 const App = () => {
-  const [blogs, setBlogs] = useState([])
-  const [message, setMessage] = useState(null)
   const [user, setUser] = useState(null)
+  const blogs = useBlogs()
+  const { initialize } = useBlogActions()
+  const { setNotification } = useNotificationActions()
 
-  const match = useMatch('/notes/:id')
+  const match = useMatch('/blogs/:id')
   const blog = match
     ? blogs.find(blog => blog.id === match.params.id)
     : null
 
   useEffect(() => {
-    blogService.getAll().then(blogs =>
-      setBlogs( blogs.sort((a, b) => b.likes - a.likes) )
-    )
-  }, [])
+    initialize()
+  }, [initialize])
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
@@ -46,9 +46,9 @@ const App = () => {
       blogService.setToken(user.token)
       setUser(user)
     } catch {
-      setMessage({ text: 'wrong username or password', type: 'error' })
+      setNotification({ text: 'wrong username or password', type: 'error' })
       setTimeout(() => {
-        setMessage(null)
+        setNotification(null)
       }, 5000)
     }
   }
@@ -56,45 +56,6 @@ const App = () => {
   const handleLogout = () => {
     window.localStorage.removeItem('loggedBlogappUser')
     setUser(null)
-  }
-
-  const createBlog = async (blogObject) => {
-    try {
-      const blog = await blogService.create(blogObject)
-      const formatedBlog = { ...blog, user: { username: user.username, name: user.name, id: blog.user } }
-      setBlogs(blogs.concat(formatedBlog))
-      setMessage({ text: `a new blog ${blog.title} by ${blog.author} added`, type: 'success' })
-      setTimeout(() => {
-        setMessage(null)
-      }, 5000)
-    } catch {
-      console.log('something went wrong')
-    }
-  }
-
-  const handleLike = async (id) => {
-    const oldBlog = blogs.find(blog => blog.id === id)
-    const newLikes = oldBlog.likes + 1
-    const updatedBlog = { ...oldBlog, likes: newLikes }
-    try {
-      await blogService.update(id, updatedBlog)
-      setBlogs(blogs.map(blog => blog.id !== id ? blog : updatedBlog).sort((a, b) => b.likes - a.likes))
-    } catch (error) {
-      console.error('Failed to update likes:', error)
-    }
-  }
-
-  const removeBlog = async id => {
-    const title = blogs.find(blog => blog.id === id).title
-    const author = blogs.find(blog => blog.id === id).author
-    if (window.confirm(`remove blog ${title} by ${author}?`)) {
-      try {
-        await blogService.remove(id)
-        setBlogs(blogs.filter(blog => blog.id !== id))
-      } catch (error) {
-        console.error('Failed to remove blog:', error)
-      }
-    }
   }
 
   const style = { '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' } }
@@ -115,21 +76,21 @@ const App = () => {
           )}
         </Toolbar>
       </AppBar>
-      <Notification message={message} />
+      <Notification />
       
       <ErrorBoundary>
         <Routes>
-          <Route path="/notes/:id" element={
-            <Blog blog={blog} onLike={handleLike} onRemove={removeBlog} user={user}/>
+          <Route path="/blogs/:id" element={
+            <Blog blog={blog} user={user}/>
           } />
           <Route path="/login" element={
             <LoginForm onLogin={loginWith} user={user} />
           } />
           <Route path="/create" element={
-            <BlogForm createBlog={createBlog} />
+            <BlogForm />
           } />
           <Route path="/" element={
-            <BlogList blogs={blogs} createBlog={createBlog} user={user} />
+            <BlogList />
           } />
           <Route path="*" element={
             <h1>404  page not found</h1>

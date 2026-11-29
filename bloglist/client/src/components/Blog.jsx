@@ -1,12 +1,20 @@
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, Typography, Button, Link } from '@mui/material'
+import { useNotificationActions, useBlogs, useBlogActions } from "../store"
 
-const Blog = ({ blog, onLike, onRemove, user }) => {
+const Blog = ({ blog, user }) => {
+  const { like, remove } = useBlogActions()
   const navigate = useNavigate()
 
   const handleRemove = async () => {
-    onRemove(blog.id)
-    navigate('/')
+    if (window.confirm(`remove blog ${blog.title} by ${blog.author}?`)) {
+      remove(blog.id)
+      navigate('/')
+    }
+  }
+
+  const handleLike = async () => {
+    like(blog.id)
   }
 
   if(!blog) {
@@ -39,7 +47,7 @@ const Blog = ({ blog, onLike, onRemove, user }) => {
         {user && (
           <Button
             variant="contained"
-            onClick={() => onLike(blog.id)}
+            onClick={handleLike}
           >
             Like
           </Button>

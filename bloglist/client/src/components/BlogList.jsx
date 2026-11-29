@@ -1,18 +1,15 @@
 import { Link } from 'react-router-dom'
-import Blog from './Blog'
-import Notification from './Notification'
-import BlogForm from './BlogForm'
-import Togglable from './Togglable'
+import { useBlogs } from "../store"
 
-const BlogList = ({ blogs }) => {
-  throw new Error('simulated error')
+const BlogList = () => {
+  const blogs = useBlogs()
 
   return (
     <div>
       <h2>blogs</h2>
       {blogs.map(blog =>
         <li key={blog.id}>
-          <Link to={`/notes/${blog.id}`}>{blog.title}</Link>
+          <Link to={`/blogs/${blog.id}`}>{blog.title}</Link>
         </li>
       )}
     </div>

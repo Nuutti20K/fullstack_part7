@@ -1,21 +1,28 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TextField, Button } from '@mui/material'
+import { useNotificationActions, useBlogActions } from "../store"
 
-const BlogForm = ({ createBlog }) => {
+const BlogForm = () => {
   const [newTitle, setNewTitle] = useState('')
   const [newAuthor, setNewAuthor] = useState('')
   const [newUrl, setNewUrl] = useState('')
   const navigate = useNavigate()
+  const { add } = useBlogActions()
+  const { setNotification } = useNotificationActions()
 
-  const addBlog = (event) => {
+  const createBlog = async (event) => {
     event.preventDefault()
-    createBlog({
+    const blogObject = {
       title: newTitle,
       author: newAuthor,
       url : newUrl
-    })
-
+    }
+    add(blogObject)
+    setNotification({ text: `a new blog ${blogObject.title} by ${blogObject.author} added`, type: 'success' })
+    setTimeout(() => {
+      setNotification(null)
+    }, 5000)
     setNewTitle('')
     setNewAuthor('')
     setNewUrl('')
@@ -25,7 +32,7 @@ const BlogForm = ({ createBlog }) => {
   return (
     <div>
       <h2>Create new</h2>
-      <form onSubmit={addBlog}>
+      <form onSubmit={createBlog}>
         <div>
           <TextField
             label="title"
