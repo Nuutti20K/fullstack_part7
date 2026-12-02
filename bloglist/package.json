@@ -6,8 +6,5 @@
   },
   "devDependencies": {
     "concurrently": "^8.0.0"
-  },
-  "dependencies": {
-    "zustand": "^5.1.0"
   }
 }
