@@ -26,8 +26,7 @@ const LoginForm = () => {
     setPassword('')
   }
 
-  return(
-
+  return (
     <div>
       {!user && (
         <div>

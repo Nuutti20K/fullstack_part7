@@ -9,13 +9,15 @@ const LogoutButton = ({ onLogout }) => {
     navigate('/')
   }
 
-  const style = { bgcolor: 'rgb(50, 50, 50)',
+  const style = {
+    bgcolor: 'rgb(50, 50, 50)',
     '&:hover': {
       bgcolor: 'rgb(100, 100, 100)',
-    } }
+    },
+  }
 
   return (
-    <Button onClick={handleLogout} variant="contained" sx={style} >
+    <Button onClick={handleLogout} variant="contained" sx={style}>
       logout
     </Button>
   )

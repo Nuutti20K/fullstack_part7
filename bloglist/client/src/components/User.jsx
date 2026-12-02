@@ -1,9 +1,17 @@
 import { Fragment } from 'react'
-import { Card, CardContent, Typography, Button, Link, List, ListItem, ListItemText } from '@mui/material'
+import {
+  Card,
+  CardContent,
+  Typography,
+  Button,
+  Link,
+  List,
+  ListItem,
+  ListItemText,
+} from '@mui/material'
 
 const User = ({ user }) => {
-
-  if(!user) {
+  if (!user) {
     return null
   }
 
@@ -17,18 +25,17 @@ const User = ({ user }) => {
           added blogs
         </Typography>
         <List>
-          {user.blogs.map(blog =>
+          {user.blogs.map((blog) => (
             <Fragment key={blog.id}>
               <ListItem>
                 <ListItemText primary={blog.title} />
               </ListItem>
             </Fragment>
-          )}
+          ))}
         </List>
       </CardContent>
     </Card>
   )
-
 }
 
 export default User

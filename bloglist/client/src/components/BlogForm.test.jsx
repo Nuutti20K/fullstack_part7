@@ -10,7 +10,7 @@ test('<BlogForm /> updates parent state and calls onSubmit', async () => {
   render(
     <Router>
       <BlogForm createBlog={createBlog} />
-    </Router>
+    </Router>,
   )
 
   const titleInput = screen.getByPlaceholderText('blog title')

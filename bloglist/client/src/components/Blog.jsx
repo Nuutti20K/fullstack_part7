@@ -1,6 +1,16 @@
 import { useState, Fragment } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, CardContent, Typography, Button, Link, TextField, List, ListItem, ListItemText } from '@mui/material'
+import {
+  Card,
+  CardContent,
+  Typography,
+  Button,
+  Link,
+  TextField,
+  List,
+  ListItem,
+  ListItemText,
+} from '@mui/material'
 import { useBlogActions, useUser } from '../store'
 
 const Blog = ({ blog }) => {
@@ -26,7 +36,7 @@ const Blog = ({ blog }) => {
     like(blog.id)
   }
 
-  if(!blog) {
+  if (!blog) {
     return null
   }
 
@@ -40,39 +50,22 @@ const Blog = ({ blog }) => {
         <Typography variant="subtitle1" color="text.secondary" mb={2}>
           By {blog.author}
         </Typography>
-        <Link href={blog.url}>
-          {blog.url}
-        </Link>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          mt={2}
-        >
+        <Link href={blog.url}>{blog.url}</Link>
+        <Typography variant="body2" color="text.secondary" mt={2}>
           Added by {blog.user.name}
         </Typography>
-        <Typography>
-        likes {blog.likes}
-        </Typography>
+        <Typography>likes {blog.likes}</Typography>
         {user && (
-          <Button
-            variant="contained"
-            onClick={handleLike}
-          >
+          <Button variant="contained" onClick={handleLike}>
             Like
           </Button>
         )}
         {user && user.username === blog.user.username && (
-          <Button
-            variant="outlined"
-            color="error"
-            onClick={handleRemove}
-          >
+          <Button variant="outlined" color="error" onClick={handleRemove}>
             Remove
           </Button>
         )}
-        <Typography>
-        comments
-        </Typography>
+        <Typography>comments</Typography>
         {user && (
           <form onSubmit={handleComment}>
             <TextField
@@ -86,18 +79,17 @@ const Blog = ({ blog }) => {
           </form>
         )}
         <List>
-          {blog.comments.map((c, index) =>
+          {blog.comments.map((c, index) => (
             <Fragment key={index}>
               <ListItem>
                 <ListItemText primary={c} />
               </ListItem>
             </Fragment>
-          )}
+          ))}
         </List>
       </CardContent>
     </Card>
   )
-
 }
 
 export default Blog

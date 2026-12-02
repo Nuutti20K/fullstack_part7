@@ -5,20 +5,20 @@ import Blog from './Blog'
 describe('<Blog />', () => {
   test('does not render buttons when not logged in', () => {
     const blog = {
-      'title': 'This should be visible',
-      'author': 'Vitest',
-      'url': 'http://vitest.vite.test',
-      'likes': 7,
-      'user': {
-        'username': 'tester123',
-        'name': 'Testi Testinen',
-      }
+      title: 'This should be visible',
+      author: 'Vitest',
+      url: 'http://vitest.vite.test',
+      likes: 7,
+      user: {
+        username: 'tester123',
+        name: 'Testi Testinen',
+      },
     }
 
     render(
       <Router>
         <Blog blog={blog} />
-      </Router>
+      </Router>,
     )
 
     const title = screen.getByText('Vitest: This should be visible')
@@ -39,25 +39,25 @@ describe('<Blog />', () => {
 
   test('renders like button when logged in', async () => {
     const blog = {
-      'title': 'This should be visible',
-      'author': 'Vitest',
-      'url': 'http://vitest.vite.test',
-      'likes': 7,
-      'user': {
-        'username': 'tester123',
-        'name': 'Testi Testinen',
-      }
+      title: 'This should be visible',
+      author: 'Vitest',
+      url: 'http://vitest.vite.test',
+      likes: 7,
+      user: {
+        username: 'tester123',
+        name: 'Testi Testinen',
+      },
     }
 
     const user = {
-      'username' : 'someone_else',
-      'name': 'unrelated person'
+      username: 'someone_else',
+      name: 'unrelated person',
     }
 
     render(
       <Router>
         <Blog blog={blog} user={user} />
-      </Router>
+      </Router>,
     )
     const title = screen.getByText('Vitest: This should be visible')
     expect(title).toBeDefined()
@@ -77,25 +77,25 @@ describe('<Blog />', () => {
 
   test('renders remove button when creator is logged in', async () => {
     const blog = {
-      'title': 'This should be visible',
-      'author': 'Vitest',
-      'url': 'http://vitest.vite.test',
-      'likes': 7,
-      'user': {
-        'username': 'tester123',
-        'name': 'Testi Testinen',
-      }
+      title: 'This should be visible',
+      author: 'Vitest',
+      url: 'http://vitest.vite.test',
+      likes: 7,
+      user: {
+        username: 'tester123',
+        name: 'Testi Testinen',
+      },
     }
 
     const user = {
-      'username' : 'tester123',
-      'name': 'Testi Testinen'
+      username: 'tester123',
+      name: 'Testi Testinen',
     }
 
     render(
       <Router>
         <Blog blog={blog} user={user} />
-      </Router>
+      </Router>,
     )
     const title = screen.getByText('Vitest: This should be visible')
     expect(title).toBeDefined()

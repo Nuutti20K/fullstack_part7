@@ -13,9 +13,7 @@ const getUser = () => {
 
 const saveUser = async (credentials) => {
   const user = await loginService.login(credentials)
-  window.localStorage.setItem(
-    'loggedBlogappUser', JSON.stringify(user)
-  )
+  window.localStorage.setItem('loggedBlogappUser', JSON.stringify(user))
   blogService.setToken(user.token)
   return user
 }

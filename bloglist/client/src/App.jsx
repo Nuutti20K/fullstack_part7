@@ -1,7 +1,14 @@
 import { useEffect } from 'react'
 import { Routes, Route, Link, useMatch } from 'react-router-dom'
 import { Container, AppBar, Toolbar, Button } from '@mui/material'
-import { useBlogs, useBlogActions, useUser, useUserActions, useAllUserActions, useAllUsers } from './store'
+import {
+  useBlogs,
+  useBlogActions,
+  useUser,
+  useUserActions,
+  useAllUserActions,
+  useAllUsers,
+} from './store'
 import Blog from './components/Blog'
 import Notification from './components/Notification'
 import LoginForm from './components/LoginForm'
@@ -23,12 +30,12 @@ const App = () => {
 
   const matchBlog = useMatch('/blogs/:id')
   const blog = matchBlog
-    ? blogs.find(blog => blog.id === matchBlog.params.id)
+    ? blogs.find((blog) => blog.id === matchBlog.params.id)
     : null
 
   const matchUser = useMatch('/users/:id')
   const matchedUser = matchUser
-    ? allUsers.find(user => user.id === matchUser.params.id)
+    ? allUsers.find((user) => user.id === matchUser.params.id)
     : null
 
   useEffect(() => {
@@ -49,48 +56,39 @@ const App = () => {
     <Container>
       <AppBar position="static">
         <Toolbar>
-          <Button color="inherit" component={Link} to="/" sx={style}>blogs</Button>
-          <Button color="inherit" component={Link} to="/users" sx={style}>users</Button>
+          <Button color="inherit" component={Link} to="/" sx={style}>
+            blogs
+          </Button>
+          <Button color="inherit" component={Link} to="/users" sx={style}>
+            users
+          </Button>
           {!user && (
-            <Button color="inherit" component={Link} to="/login" sx={style}>login</Button>
+            <Button color="inherit" component={Link} to="/login" sx={style}>
+              login
+            </Button>
           )}
           {user && (
-            <Button color="inherit" component={Link} to="/create" sx={style}>new blog</Button>
+            <Button color="inherit" component={Link} to="/create" sx={style}>
+              new blog
+            </Button>
           )}
-          {user && (
-            <LogoutButton onLogout={logout} />
-          )}
+          {user && <LogoutButton onLogout={logout} />}
         </Toolbar>
       </AppBar>
       <Notification />
 
       <ErrorBoundary>
         <Routes>
-          <Route path="/blogs/:id" element={
-            <Blog blog={blog} />
-          } />
-          <Route path="/users/:id" element={
-            <User user={matchedUser} />
-          } />
-          <Route path="/login" element={
-            <LoginForm />
-          } />
-          <Route path="/create" element={
-            <BlogForm />
-          } />
-          <Route path="/" element={
-            <BlogList />
-          } />
-          <Route path="/users" element={
-            <UserList />
-          } />
-          <Route path="*" element={
-            <h1>404  page not found</h1>
-          } />
+          <Route path="/blogs/:id" element={<Blog blog={blog} />} />
+          <Route path="/users/:id" element={<User user={matchedUser} />} />
+          <Route path="/login" element={<LoginForm />} />
+          <Route path="/create" element={<BlogForm />} />
+          <Route path="/" element={<BlogList />} />
+          <Route path="/users" element={<UserList />} />
+          <Route path="*" element={<h1>404 page not found</h1>} />
         </Routes>
       </ErrorBoundary>
     </Container>
-
   )
 }
 
