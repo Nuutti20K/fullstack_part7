@@ -1,27 +1,34 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Routes, Route, Link, useMatch } from 'react-router-dom'
 import { Container, AppBar, Toolbar, Button } from '@mui/material'
-import { useNotificationActions, useBlogs, useBlogActions } from "./store"
+import { useBlogs, useBlogActions, useUser, useUserActions, useAllUserActions, useAllUsers } from './store'
 import Blog from './components/Blog'
-import blogService from './services/blogs'
-import loginService from './services/login'
 import Notification from './components/Notification'
 import LoginForm from './components/LoginForm'
 import BlogForm from './components/BlogForm'
 import BlogList from './components/BlogList'
+import UserList from './components/UserList'
+import User from './components/User'
 import Togglable from './components/Togglable'
 import LogoutButton from './components/LogoutButton'
 import ErrorBoundary from './components/ErrorBoundary'
 
 const App = () => {
-  const [user, setUser] = useState(null)
+  const user = useUser()
   const blogs = useBlogs()
+  const allUsers = useAllUsers()
   const { initialize } = useBlogActions()
-  const { setNotification } = useNotificationActions()
+  const { initializeUser, logout } = useUserActions()
+  const { initializeAllUsers } = useAllUserActions()
 
-  const match = useMatch('/blogs/:id')
-  const blog = match
-    ? blogs.find(blog => blog.id === match.params.id)
+  const matchBlog = useMatch('/blogs/:id')
+  const blog = matchBlog
+    ? blogs.find(blog => blog.id === matchBlog.params.id)
+    : null
+
+  const matchUser = useMatch('/users/:id')
+  const matchedUser = matchUser
+    ? allUsers.find(user => user.id === matchUser.params.id)
     : null
 
   useEffect(() => {
@@ -29,34 +36,12 @@ const App = () => {
   }, [initialize])
 
   useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
-    if (loggedUserJSON) {
-      const user = JSON.parse(loggedUserJSON)
-      setUser(user)
-      blogService.setToken(user.token)
-    }
-  }, [])
+    initializeUser()
+  }, [initializeUser])
 
-  const loginWith = async (username, password) => {
-    try {
-      const user = await loginService.login({ username, password })
-      window.localStorage.setItem(
-        'loggedBlogappUser', JSON.stringify(user)
-      )
-      blogService.setToken(user.token)
-      setUser(user)
-    } catch {
-      setNotification({ text: 'wrong username or password', type: 'error' })
-      setTimeout(() => {
-        setNotification(null)
-      }, 5000)
-    }
-  }
-
-  const handleLogout = () => {
-    window.localStorage.removeItem('loggedBlogappUser')
-    setUser(null)
-  }
+  useEffect(() => {
+    initializeAllUsers()
+  }, [initializeAllUsers])
 
   const style = { '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' } }
 
@@ -65,6 +50,7 @@ const App = () => {
       <AppBar position="static">
         <Toolbar>
           <Button color="inherit" component={Link} to="/" sx={style}>blogs</Button>
+          <Button color="inherit" component={Link} to="/users" sx={style}>users</Button>
           {!user && (
             <Button color="inherit" component={Link} to="/login" sx={style}>login</Button>
           )}
@@ -72,19 +58,22 @@ const App = () => {
             <Button color="inherit" component={Link} to="/create" sx={style}>new blog</Button>
           )}
           {user && (
-            <LogoutButton onLogout={handleLogout} />
+            <LogoutButton onLogout={logout} />
           )}
         </Toolbar>
       </AppBar>
       <Notification />
-      
+
       <ErrorBoundary>
         <Routes>
           <Route path="/blogs/:id" element={
-            <Blog blog={blog} user={user}/>
+            <Blog blog={blog} />
+          } />
+          <Route path="/users/:id" element={
+            <User user={matchedUser} />
           } />
           <Route path="/login" element={
-            <LoginForm onLogin={loginWith} user={user} />
+            <LoginForm />
           } />
           <Route path="/create" element={
             <BlogForm />
@@ -92,13 +81,16 @@ const App = () => {
           <Route path="/" element={
             <BlogList />
           } />
+          <Route path="/users" element={
+            <UserList />
+          } />
           <Route path="*" element={
             <h1>404  page not found</h1>
           } />
         </Routes>
       </ErrorBoundary>
     </Container>
-    
+
   )
 }
 

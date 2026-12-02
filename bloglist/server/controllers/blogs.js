@@ -23,6 +23,7 @@ blogsRouter.post('/', middleware.userExtractor, async (request, response) => {
     author: body.author,
     url: body.url,
     likes: body.likes || 0,
+    comments: body.comments || [],
     user: user._id
   })
 
@@ -67,6 +68,7 @@ blogsRouter.put('/:id', async (request, response) => {
   blog.title = body.title
   blog.author = body.author
   blog.url = body.url
+  blog.comments = body.comments
   blog.likes = body.likes
 
   const updatedBlog = await blog.save()

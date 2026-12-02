@@ -1,16 +1,27 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TextField, Button } from '@mui/material'
+import { useUser, useUserActions, useNotificationActions } from '../store'
 
-const LoginForm = ({ onLogin, user }) => {
+const LoginForm = () => {
+  const user = useUser()
+  const { login } = useUserActions()
+  const { setNotification } = useNotificationActions()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const navigate = useNavigate()
 
   const handleLogin = async (event) => {
     event.preventDefault()
-    onLogin(username, password)
-    navigate('/')
+    try {
+      await login({ username, password })
+      navigate('/')
+    } catch {
+      setNotification({ text: 'wrong username or password', type: 'error' })
+      setTimeout(() => {
+        setNotification(null)
+      }, 5000)
+    }
     setUsername('')
     setPassword('')
   }
